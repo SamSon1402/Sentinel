@@ -1,0 +1,40 @@
+[project]
+name = "license-anomaly-sentinel"
+version = "0.3.0"
+description = "Anomaly detection and cost-recovery recommender for SaaS licence & access data."
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.6",
+    "pydantic-settings>=2.2",
+    "numpy>=1.26",
+    "scikit-learn>=1.4",
+    "python-dateutil>=2.9",
+    "structlog>=24.1",
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+]
+
+[project.optional-dependencies]
+# The LLM explanation layer degrades gracefully when these are absent (see agent/explainer.py).
+llm = ["openai>=1.30", "langfuse>=2.30"]
+dev = ["pytest>=8.1", "ruff>=0.4", "mypy>=1.9"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]

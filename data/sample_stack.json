@@ -1,0 +1,23 @@
+{
+  "apps": [
+    {"app_id": "figma", "name": "Figma", "category": "design", "monthly_cost": 2400, "seats_purchased": 60, "seats_active_30d": 22, "has_sso": true, "discovered_via": "api"},
+    {"app_id": "zoom", "name": "Zoom", "category": "meetings", "monthly_cost": 1650, "seats_purchased": 150, "seats_active_30d": 41, "has_sso": true, "discovered_via": "api"},
+    {"app_id": "adobe", "name": "Adobe CC", "category": "design", "monthly_cost": 5200, "seats_purchased": 40, "seats_active_30d": 12, "has_sso": true, "discovered_via": "api"},
+    {"app_id": "grammarly", "name": "Grammarly", "category": "writing", "monthly_cost": 720, "seats_purchased": 60, "seats_active_30d": 8, "has_sso": true, "discovered_via": "api"},
+    {"app_id": "asana", "name": "Asana", "category": "pm", "monthly_cost": 1300, "seats_purchased": 70, "seats_active_30d": 12, "has_sso": true, "discovered_via": "api"},
+    {"app_id": "monday", "name": "Monday", "category": "pm", "monthly_cost": 1600, "seats_purchased": 70, "seats_active_30d": 14, "has_sso": true, "discovered_via": "api"},
+    {"app_id": "dropbox", "name": "Dropbox", "category": "storage", "monthly_cost": 1100, "seats_purchased": 90, "seats_active_30d": 22, "has_sso": false, "discovered_via": "agent"},
+    {"app_id": "intercom", "name": "Intercom", "category": "support", "monthly_cost": 3300, "seats_purchased": 28, "seats_active_30d": 26, "has_sso": true, "discovered_via": "api"},
+    {"app_id": "slack", "name": "Slack", "category": "chat", "monthly_cost": 3100, "seats_purchased": 210, "seats_active_30d": 205, "has_sso": true, "discovered_via": "api"},
+    {"app_id": "github", "name": "GitHub", "category": "dev", "monthly_cost": 2200, "seats_purchased": 80, "seats_active_30d": 78, "has_sso": true, "discovered_via": "api"}
+  ],
+  "grants": [
+    {"user_id": "u_101", "email": "j.petit@acme.io", "app_id": "figma", "role": "admin", "is_admin": true, "status": "offboarded", "last_active": "2026-07-21T09:00:00Z", "offboarded_at": "2026-07-08T00:00:00Z", "source": "agent"},
+    {"user_id": "u_101", "email": "j.petit@acme.io", "app_id": "grammarly", "role": "member", "is_admin": false, "status": "offboarded", "last_active": "2026-07-21T08:00:00Z", "offboarded_at": "2026-07-08T00:00:00Z", "source": "agent"},
+    {"user_id": "u_204", "email": "a.khaldi@acme.io", "app_id": "intercom", "role": "admin", "is_admin": true, "status": "active", "last_active": "2026-07-21T08:00:00Z", "source": "api"},
+    {"user_id": "u_205", "email": "s.rossi@acme.io", "app_id": "intercom", "role": "admin", "is_admin": true, "status": "active", "last_active": "2026-07-21T08:00:00Z", "source": "api"},
+    {"user_id": "u_206", "email": "t.bernard@acme.io", "app_id": "intercom", "role": "admin", "is_admin": true, "status": "active", "last_active": "2026-07-21T08:00:00Z", "source": "api"},
+    {"user_id": "u_207", "email": "e.martin@acme.io", "app_id": "intercom", "role": "member", "is_admin": false, "status": "active", "last_active": "2026-07-21T08:00:00Z", "source": "api"},
+    {"user_id": "u_208", "email": "l.dubois@acme.io", "app_id": "intercom", "role": "member", "is_admin": false, "status": "active", "last_active": "2026-07-21T08:00:00Z", "source": "api"}
+  ]
+}

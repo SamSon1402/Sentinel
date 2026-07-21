@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LicenseAnomaly-Sentinel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --orange:#FF5A1F; --orange-soft:rgba(255,90,31,.10);
+    --purple:#6D28D9; --purple-soft:rgba(109,40,217,.10);
+    --bg:#FBF1E9; --surface:#FFFFFF; --elevated:#FAF3EC; --border:#ECE0D4;
+    --text:#2B1A12; --muted:#8C7D6E; --faint:#B4A697;
+    --green:#059669; --red:#E11D48; --amber:#D97706;
+    --grad:linear-gradient(120deg,#FF5A1F 0%,#8B5CF6 100%);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 15% -10%, rgba(255,90,31,.10), transparent 60%),
+      radial-gradient(ellipse 60% 50% at 100% 0%, rgba(139,92,246,.10), transparent 55%);
+    -webkit-font-smoothing:antialiased;
+  }
+  @media (prefers-reduced-motion: reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+
+  /* Header */
+  .top{position:sticky;top:0;z-index:50;backdrop-filter:blur(16px);
+    background:rgba(255,255,255,.82);border-bottom:1px solid var(--border);padding:.85rem 1.75rem}
+  .top-in{max-width:1680px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+  .brand{display:flex;align-items:center;gap:.6rem}
+  .word{font-family:'Poppins';font-weight:700;font-size:1.4rem;letter-spacing:-.02em;display:flex;align-items:center}
+  .dot{width:11px;height:11px;border-radius:50%;background:var(--orange);display:inline-block;margin-left:2px;box-shadow:0 0 14px var(--orange)}
+  .prod{font-size:.72rem;color:var(--muted);border-left:1px solid var(--border);padding-left:.7rem;margin-left:.2rem;font-family:'IBM Plex Mono'}
+  .chips{display:flex;gap:.4rem;flex-wrap:wrap}
+  .chip{font-family:'IBM Plex Mono';font-size:.64rem;color:var(--muted);background:var(--surface);
+    border:1px solid var(--border);padding:.32rem .6rem;border-radius:100px}
+  .chip.on{color:var(--green);border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.08)}
+  .chip.on::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block;margin-right:5px;animation:blink 1.6s infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+
+  .wrap{max-width:1680px;margin:0 auto;padding:2rem 1.75rem 3rem}
+  .hero{margin-bottom:1.8rem}
+  .eyebrow{font-family:'IBM Plex Mono';font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--orange);margin-bottom:.7rem}
+  h1{font-family:'Poppins';font-weight:700;font-size:2.55rem;line-height:1.05;letter-spacing:-.03em;max-width:22ch}
+  h1 .g{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .sub{color:var(--muted);font-size:1.02rem;margin-top:.8rem;max-width:60ch;line-height:1.55}
+
+  .grid{display:grid;grid-template-columns:1fr 380px;gap:1.25rem}
+  @media (max-width:1160px){.grid{grid-template-columns:1fr}}
+
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:18px;overflow:hidden}
+  .card-h{padding:1rem 1.2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+  .card-t{font-family:'Poppins';font-weight:600;font-size:.95rem;display:flex;align-items:center;gap:.5rem}
+  .card-b{padding:1.2rem}
+
+  /* KPI strip */
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin-bottom:1.25rem}
+  .kpi{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.1rem 1.2rem;position:relative;overflow:hidden}
+  .kpi::after{content:'';position:absolute;inset:0 auto 0 0;width:3px;background:var(--grad)}
+  .kpi .val{font-family:'Poppins';font-weight:700;font-size:1.9rem;letter-spacing:-.02em}
+  .kpi .lab{font-size:.72rem;color:var(--muted);margin-top:.15rem;text-transform:uppercase;letter-spacing:.05em}
+  .kpi .val.save{color:var(--green)}
+  .kpi .val.risk{color:var(--orange)}
+
+  /* Scan controls */
+  .bar{display:flex;gap:.6rem;margin-bottom:1.1rem;flex-wrap:wrap}
+  .btn{font-family:'Inter';font-weight:600;font-size:.85rem;padding:.7rem 1.15rem;border-radius:11px;
+    border:1px solid var(--border);background:var(--elevated);color:var(--text);cursor:pointer;
+    display:inline-flex;align-items:center;gap:.5rem;transition:.2s}
+  .btn:hover{border-color:var(--faint)}
+  .btn.primary{background:var(--orange);border-color:var(--orange);color:#fff}
+  .btn.primary:hover{filter:brightness(1.08)}
+  .btn.ghost:hover{border-color:var(--purple);color:var(--purple)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+
+  /* Stack grid */
+  .stack{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.7rem}
+  .app{background:var(--elevated);border:1px solid var(--border);border-radius:13px;padding:.85rem;position:relative;transition:.25s;overflow:hidden}
+  .app .badge-i{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:700;font-family:'Poppins';font-size:.95rem;color:#fff;margin-bottom:.55rem}
+  .app .an{font-weight:600;font-size:.82rem}
+  .app .am{font-family:'IBM Plex Mono';font-size:.66rem;color:var(--muted);margin-top:.2rem}
+  .app .score{position:absolute;top:.7rem;right:.7rem;font-family:'IBM Plex Mono';font-size:.64rem;color:var(--faint)}
+  .app.scanning{border-color:var(--purple);box-shadow:0 0 0 1px var(--purple),0 0 24px var(--purple-soft)}
+  .app.flag{border-color:var(--orange)}
+  .app.flag::before{content:'';position:absolute;inset:0;background:var(--orange-soft);pointer-events:none}
+  .app.clean{border-color:rgba(52,211,153,.35)}
+  .app .tag{position:absolute;bottom:.55rem;right:.6rem;font-size:.6rem;font-family:'IBM Plex Mono';padding:.15rem .4rem;border-radius:5px}
+  .app.flag .tag{background:var(--orange);color:#fff}
+  .app.clean .tag{background:rgba(52,211,153,.18);color:var(--green)}
+  .scanline{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--purple),transparent);top:0;animation:sweep 1s linear infinite}
+  @keyframes sweep{0%{top:0}100%{top:100%}}
+
+  /* Recommendations */
+  .recs{display:flex;flex-direction:column;gap:.7rem;max-height:640px;overflow-y:auto}
+  .rec{background:var(--elevated);border:1px solid var(--border);border-left:3px solid var(--orange);border-radius:11px;padding:.85rem .95rem;animation:pop .35s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .rec.sev-high{border-left-color:var(--red)}
+  .rec.sev-med{border-left-color:var(--amber)}
+  .rec.sev-low{border-left-color:var(--purple)}
+  .rec-top{display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem}
+  .rec-type{font-size:.66rem;font-family:'IBM Plex Mono';text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .rec-save{font-family:'Poppins';font-weight:700;color:var(--green);font-size:.95rem;white-space:nowrap}
+  .rec-title{font-weight:600;font-size:.86rem;margin:.35rem 0 .3rem}
+  .rec-desc{font-size:.76rem;color:var(--muted);line-height:1.45}
+  .rec-meta{display:flex;gap:.5rem;margin:.55rem 0;flex-wrap:wrap}
+  .pill{font-family:'IBM Plex Mono';font-size:.62rem;padding:.2rem .5rem;border-radius:6px;background:var(--surface);border:1px solid var(--border);color:var(--muted)}
+  .pill.h{color:var(--red);border-color:rgba(244,63,94,.35)}
+  .pill.m{color:var(--amber);border-color:rgba(251,191,36,.35)}
+  .pill.l{color:var(--purple);border-color:rgba(139,92,246,.35)}
+  .rec-act{display:flex;gap:.5rem;margin-top:.55rem}
+  .mini{font-size:.74rem;font-weight:600;padding:.42rem .7rem;border-radius:8px;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--text);flex:1;transition:.15s}
+  .mini.apply{background:var(--orange);border-color:var(--orange);color:#fff}
+  .mini.apply:hover{filter:brightness(1.1)}
+  .mini.dismiss:hover{border-color:var(--faint);color:var(--muted)}
+
+  .empty{color:var(--faint);font-size:.82rem;text-align:center;padding:2.5rem 1rem}
+
+  /* scatter */
+  .scatter{width:100%;height:230px}
+  .legend{display:flex;gap:1rem;font-size:.68rem;color:var(--muted);margin-top:.6rem;justify-content:center;flex-wrap:wrap}
+  .legend span{display:flex;align-items:center;gap:.35rem}
+  .ld{width:9px;height:9px;border-radius:50%}
+
+  /* log */
+  .log{max-height:200px;overflow-y:auto;font-family:'IBM Plex Mono';font-size:.7rem}
+  .lr{padding:.35rem 0;border-bottom:1px solid var(--border);color:var(--muted);display:flex;gap:.6rem}
+  .lr .tt{color:var(--faint);white-space:nowrap}
+  .lr .ok{color:var(--green)}.lr .fl{color:var(--orange)}
+
+  ::-webkit-scrollbar{width:7px;height:7px}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+  ::-webkit-scrollbar-track{background:transparent}
+
+  .foot{max-width:1680px;margin:2.5rem auto 0;padding:1.4rem 1.75rem 0;border-top:1px solid var(--border);color:var(--faint);font-size:.74rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+  .foot a{color:var(--muted);text-decoration:none}
+
+  /* light-theme depth */
+  .card,.kpi,.console,.stage{box-shadow:0 1px 2px rgba(43,26,18,.04),0 10px 34px rgba(43,26,18,.055)}
+  .btn,.mini,.pbtn,.preset,.inrow input,.inrow button{box-shadow:none}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <div class="word">Sentinel<span class="dot"></span></div>
+      <span class="prod">License anomaly detection</span>
+    </div>
+    <div class="chips">
+      <span class="chip on">Discovery Agent live</span>
+      <span class="chip">Isolation Forest</span>
+      <span class="chip">Recommender v3</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow">Recommender &amp; Anomaly Detection</div>
+    <h1>Surface the <span class="g">waste, risk and ghosts</span> hiding in your SaaS stack — before finance asks.</h1>
+    <p class="sub">Sentinel scores every licence, seat and identity for anomalies, then hands your IT team a ranked action list with the euros attached. No dashboards to read. Just decisions to make.</p>
+  </section>
+
+  <div class="kpis">
+    <div class="kpi"><div class="val" id="kApps">0</div><div class="lab">Apps scanned</div></div>
+    <div class="kpi"><div class="val risk" id="kAnoms">0</div><div class="lab">Anomalies found</div></div>
+    <div class="kpi"><div class="val save" id="kSave">€0</div><div class="lab">Recoverable / month</div></div>
+  </div>
+
+  <div class="grid">
+    <div style="display:flex;flex-direction:column;gap:1.25rem">
+      <div class="card">
+        <div class="card-h">
+          <span class="card-t">Live stack scan</span>
+          <span style="font-family:'IBM Plex Mono';font-size:.68rem;color:var(--muted)" id="scanStatus">idle · 24 apps connected</span>
+        </div>
+        <div class="card-b">
+          <div class="bar">
+            <button class="btn primary" id="scanBtn">Run anomaly scan</button>
+            <button class="btn ghost" id="resetBtn">Reset</button>
+            <button class="btn" id="applyAllBtn">Apply all high-severity</button>
+          </div>
+          <div class="stack" id="stack"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><span class="card-t">Anomaly landscape</span>
+          <span style="font-family:'IBM Plex Mono';font-size:.68rem;color:var(--muted)">cost × utilisation</span></div>
+        <div class="card-b">
+          <svg class="scatter" id="scatter" viewBox="0 0 600 230" preserveAspectRatio="none"></svg>
+          <div class="legend">
+            <span><i class="ld" style="background:var(--green)"></i>Healthy</span>
+            <span><i class="ld" style="background:var(--amber)"></i>Watch</span>
+            <span><i class="ld" style="background:var(--orange)"></i>Anomaly</span>
+            <span><i class="ld" style="background:var(--red)"></i>Critical</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><span class="card-t">Discovery Agent log</span></div>
+        <div class="card-b"><div class="log" id="log"><div class="empty" style="padding:1rem">Run a scan to stream events.</div></div></div>
+      </div>
+    </div>
+
+    <div class="card" style="align-self:start">
+      <div class="card-h"><span class="card-t">Recommended actions</span>
+        <span style="font-family:'IBM Plex Mono';font-size:.66rem;color:var(--muted)" id="recCount">0</span></div>
+      <div class="card-b"><div class="recs" id="recs"><div class="empty">Anomalies with a fix and a price tag will appear here, ranked by savings.</div></div></div>
+    </div>
+  </div>
+  </main>
+
+<script>
+const APPS = [
+  {n:'Notion',c:'#0E0E0E',cost:1840,seats:120,used:118},
+  {n:'Figma',c:'#F24E1E',cost:2400,seats:60,used:22,anom:'usage',off:0,adm:0},
+  {n:'Slack',c:'#4A154B',cost:3100,seats:210,used:205},
+  {n:'Zoom',c:'#2D8CFF',cost:1650,seats:150,used:41,anom:'usage'},
+  {n:'Adobe CC',c:'#FF0000',cost:5200,seats:40,used:12,anom:'usage'},
+  {n:'Salesforce',c:'#00A1E0',cost:8900,seats:55,used:53},
+  {n:'GitHub',c:'#171515',cost:2200,seats:80,used:78},
+  {n:'Datadog',c:'#632CA6',cost:4100,seats:35,used:33},
+  {n:'Jira',c:'#0052CC',cost:1900,seats:95,used:90},
+  {n:'Airtable',c:'#18BFFF',cost:1400,seats:50,used:44},
+  {n:'Miro',c:'#FFD02F',cost:980,seats:70,used:19,anom:'usage'},
+  {n:'Loom',c:'#625DF5',cost:640,seats:45,used:31},
+  {n:'HubSpot',c:'#FF7A59',cost:6200,seats:30,used:28},
+  {n:'Deel',c:'#0052FF',cost:1200,seats:25,used:24},
+  {n:'Linear',c:'#5E6AD2',cost:1100,seats:65,used:63},
+  {n:'Vercel',c:'#000000',cost:1500,seats:40,used:38},
+  {n:'Grammarly',c:'#15C39A',cost:720,seats:60,used:8,anom:'ghost'},
+  {n:'Calendly',c:'#006BFF',cost:540,seats:80,used:74},
+  {n:'Typeform',c:'#262627',cost:900,seats:20,used:6,anom:'usage'},
+  {n:'Asana',c:'#F06A6A',cost:1300,seats:70,used:12,anom:'dup'},
+  {n:'Monday',c:'#FF3D57',cost:1600,seats:70,used:14,anom:'dup'},
+  {n:'Canva',c:'#00C4CC',cost:480,seats:110,used:97},
+  {n:'Intercom',c:'#1F8DED',cost:3300,seats:28,used:26,anom:'priv'},
+  {n:'Dropbox',c:'#0061FF',cost:1100,seats:90,used:22,anom:'shadow'},
+];
+
+const ANOM = {
+  ghost:{t:'Ghost licences',sev:'high',pills:['orphaned accounts','offboarded users active'],
+    desc:(a,n)=>`${n} seats still billing for users who left the company. Discovery Agent found active sessions after their offboarding date.`,
+    fix:'Revoke & reclaim seats'},
+  usage:{t:'Idle seats',sev:'med',pills:['low utilisation','over-provisioned'],
+    desc:(a,n)=>`Only ${a.used}/${a.seats} seats active in 30 days. You are paying for ${n} seats nobody opened.`,
+    fix:'Downgrade to active seats'},
+  shadow:{t:'Shadow IT',sev:'high',pills:['unsanctioned signup','no SSO'],
+    desc:()=>`Signed up outside IT via personal cards, no SSO enforced. Data leaving your governed perimeter.`,
+    fix:'Bring under SSO or block'},
+  priv:{t:'Privilege drift',sev:'med',pills:['admin creep','least-privilege breach'],
+    desc:()=>`Admin roles expanded beyond policy. Several standard users now hold admin scope they never requested.`,
+    fix:'Right-size to least privilege'},
+  dup:{t:'Redundant tool',sev:'low',pills:['overlapping spend','consolidation'],
+    desc:(a)=>`Overlaps with another tool doing the same job. Low usage suggests the team already picked a winner.`,
+    fix:'Consolidate contract'},
+};
+
+let scanned=0, anoms=0, savings=0, recIds=0, running=false;
+const stackEl=document.getElementById('stack');
+const logEl=document.getElementById('log');
+const recsEl=document.getElementById('recs');
+
+function fmt(n){return '€'+n.toLocaleString('en-US')}
+function render(){
+  stackEl.innerHTML=APPS.map((a,i)=>`
+    <div class="app" data-i="${i}">
+      <div class="score" data-score="${i}"></div>
+      <div class="badge-i" style="background:${a.c}">${a.n[0]}</div>
+      <div class="an">${a.n}</div>
+      <div class="am">${a.used}/${a.seats} · ${fmt(a.cost)}/mo</div>
+    </div>`).join('');
+}
+render();
+
+function log(msg,cls=''){
+  const empty=logEl.querySelector('.empty'); if(empty)empty.remove();
+  const t=new Date().toLocaleTimeString('en-GB');
+  const r=document.createElement('div');r.className='lr';
+  r.innerHTML=`<span class="tt">${t}</span><span class="${cls}">${msg}</span>`;
+  logEl.insertBefore(r,logEl.firstChild);
+  while(logEl.children.length>40)logEl.removeChild(logEl.lastChild);
+}
+
+function drawScatter(scoredList){
+  const svg=document.getElementById('scatter');
+  const W=600,H=230,pad=24;
+  let grid='';
+  for(let g=0;g<=4;g++){const y=pad+(H-2*pad)*g/4;grid+=`<line x1="${pad}" y1="${y}" x2="${W-pad}" y2="${y}" stroke="#ECE0D4" stroke-width="1"/>`}
+  const pts=scoredList.map(o=>{
+    const a=APPS[o.i];
+    const util=a.used/a.seats;               // x: 0..1
+    const cost=Math.min(a.cost/9000,1);       // y: 0..1
+    const x=pad+util*(W-2*pad);
+    const y=(H-pad)-cost*(H-2*pad);
+    let col=o.score>.75?'var(--red)':o.score>.55?'var(--orange)':o.score>.35?'var(--amber)':'var(--green)';
+    const r=5+cost*7;
+    return `<circle cx="${x}" cy="${y}" r="${r}" fill="${col}" opacity="${o.score>.35?.9:.6}">
+      <title>${a.n} · anomaly ${(o.score*100|0)}%</title></circle>`;
+  }).join('');
+  svg.innerHTML=grid
+    +`<text x="${W-pad}" y="${H-6}" fill="#B4A697" font-size="9" text-anchor="end" font-family="IBM Plex Mono">utilisation </text>`
+    +`<text x="${pad}" y="14" fill="#B4A697" font-size="9" font-family="IBM Plex Mono">monthly cost</text>`
+    +pts;
+}
+
+function computeScore(a){
+  let s=0.08+Math.random()*0.12;
+  const util=a.used/a.seats;
+  if(a.anom==='usage')s=0.45+(1-util)*0.35;
+  if(a.anom==='ghost')s=0.7+Math.random()*0.2;
+  if(a.anom==='shadow')s=0.72+Math.random()*0.18;
+  if(a.anom==='priv')s=0.5+Math.random()*0.15;
+  if(a.anom==='dup')s=0.38+Math.random()*0.12;
+  return Math.min(s,0.97);
+}
+function computeSave(a){
+  const util=a.used/a.seats, seatCost=a.cost/a.seats;
+  if(a.anom==='usage')return Math.round((a.seats-a.used)*seatCost*0.85/10)*10;
+  if(a.anom==='ghost')return Math.round((a.seats-a.used)*seatCost/10)*10;
+  if(a.anom==='shadow')return Math.round(a.cost*0.4/10)*10;
+  if(a.anom==='priv')return Math.round(a.cost*0.12/10)*10;
+  if(a.anom==='dup')return Math.round(a.cost*0.9/10)*10;
+  return 0;
+}
+
+function addRec(a,score,save){
+  const meta=ANOM[a.anom];
+  const empty=recsEl.querySelector('.empty'); if(empty)empty.remove();
+  const id='r'+(recIds++);
+  const conf=(78+Math.random()*20).toFixed(1);
+  const el=document.createElement('div');
+  el.className='rec sev-'+meta.sev; el.id=id;
+  const pillCls=meta.sev==='high'?'h':meta.sev==='med'?'m':'l';
+  el.innerHTML=`
+    <div class="rec-top">
+      <span class="rec-type">${meta.t}</span>
+      <span class="rec-save">${fmt(save)}/mo</span>
+    </div>
+    <div class="rec-title">${a.n} — ${meta.fix}</div>
+    <div class="rec-desc">${meta.desc(a,a.seats-a.used)}</div>
+    <div class="rec-meta">
+      <span class="pill ${pillCls}">${meta.sev.toUpperCase()} severity</span>
+      <span class="pill">anomaly ${(score*100|0)}%</span>
+      <span class="pill">confidence ${conf}%</span>
+      ${meta.pills.map(p=>`<span class="pill">${p}</span>`).join('')}
+    </div>
+    <div class="rec-act">
+      <button class="mini apply" data-save="${save}">Apply fix</button>
+      <button class="mini dismiss">Dismiss</button>
+    </div>`;
+  // insert sorted by savings desc
+  const sevRank={high:0,med:1,low:2};
+  let placed=false;
+  for(const child of recsEl.children){
+    if(save > parseInt(child.querySelector('.mini.apply').dataset.save)){recsEl.insertBefore(el,child);placed=true;break}
+  }
+  if(!placed)recsEl.appendChild(el);
+  el.querySelector('.apply').onclick=()=>{applyRec(el,save,a.n)};
+  el.querySelector('.dismiss').onclick=()=>{el.style.opacity=.35;setTimeout(()=>{el.remove();refreshCount()},250);log(`Dismissed suggestion for ${a.n}`)};
+  refreshCount();
+}
+function refreshCount(){document.getElementById('recCount').textContent=recsEl.querySelectorAll('.rec').length+' actions';
+  if(!recsEl.querySelector('.rec'))recsEl.innerHTML='<div class="empty">All caught up. No open anomalies.</div>'}
+function applyRec(el,save,name){
+  el.style.transition='.3s';el.style.opacity='0';el.style.transform='translateX(20px)';
+  log(`Applied fix on ${name} reclaimed ${fmt(save)}/mo`,'ok');
+  setTimeout(()=>{el.remove();refreshCount()},300);
+}
+
+let scored=[];
+async function runScan(){
+  if(running)return; running=true;
+  document.getElementById('scanBtn').disabled=true;
+  scanned=0;anoms=0;savings=0;scored=[];
+  document.querySelectorAll('.app').forEach(e=>e.className='app');
+  document.getElementById('scanStatus').textContent='scanning…';
+  log('Discovery Agent connecting to 24 SaaS admin consoles…','');
+  for(let i=0;i<APPS.length;i++){
+    const a=APPS[i], el=stackEl.children[i];
+    el.classList.add('scanning');
+    el.insertAdjacentHTML('beforeend','<div class="scanline"></div>');
+    await sleep(150+Math.random()*120);
+    el.querySelector('.scanline')?.remove();
+    el.classList.remove('scanning');
+    const score=computeScore(a);
+    scored.push({i,score});
+    el.querySelector(`[data-score="${i}"]`).textContent=(score*100|0);
+    scanned++; document.getElementById('kApps').textContent=scanned;
+    if(a.anom){
+      const save=computeSave(a);
+      el.classList.add('flag');
+      el.insertAdjacentHTML('beforeend','<div class="tag">FLAG</div>');
+      anoms++; savings+=save;
+      document.getElementById('kAnoms').textContent=anoms;
+      animateSave(savings);
+      addRec(a,score,save);
+      log(`${ANOM[a.anom].t} on ${a.n} · +${fmt(save)}/mo recoverable`,'fl');
+    }else{
+      el.classList.add('clean');
+      el.insertAdjacentHTML('beforeend','<div class="tag">OK</div>');
+      log(`${a.n} healthy`,'ok');
+    }
+    drawScatter(scored);
+  }
+  document.getElementById('scanStatus').textContent=`done · ${anoms} anomalies · ${fmt(savings)}/mo`;
+  log(`Scan complete — ${anoms} anomalies, ${fmt(savings)}/mo (${fmt(savings*12)}/yr) recoverable.`,'ok');
+  running=false;document.getElementById('scanBtn').disabled=false;
+}
+
+let saveShown=0;
+function animateSave(target){
+  const start=saveShown, t0=performance.now(), dur=600;
+  function step(t){const p=Math.min((t-t0)/dur,1);saveShown=Math.round(start+(target-start)*p);
+    document.getElementById('kSave').textContent=fmt(saveShown);if(p<1)requestAnimationFrame(step)}
+  requestAnimationFrame(step);
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+document.getElementById('scanBtn').onclick=runScan;
+document.getElementById('resetBtn').onclick=()=>{
+  if(running)return;
+  scanned=anoms=savings=saveShown=0;
+  ['kApps','kAnoms'].forEach(id=>document.getElementById(id).textContent='0');
+  document.getElementById('kSave').textContent='€0';
+  render();recsEl.innerHTML='<div class="empty">Anomalies with a fix and a price tag will appear here, ranked by savings.</div>';
+  logEl.innerHTML='<div class="empty" style="padding:1rem">Run a scan to stream events.</div>';
+  document.getElementById('scatter').innerHTML='';document.getElementById('recCount').textContent='0';
+  document.getElementById('scanStatus').textContent='idle · 24 apps connected';
+};
+document.getElementById('applyAllBtn').onclick=()=>{
+  const highs=[...recsEl.querySelectorAll('.rec.sev-high .mini.apply')];
+  if(!highs.length){log('No high-severity actions to apply.');return}
+  highs.forEach((b,k)=>setTimeout(()=>b.click(),k*180));
+};
+</script>
+</body>
+</html>
